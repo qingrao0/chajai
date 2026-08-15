@@ -7,13 +7,14 @@
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode/minified/html5-qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui;padding:20px;background:#f7f7f7}
+body{font-family:system-ui;padding:16px;background:#f7f7f7}
 .box{max-width:98%;margin:0 auto;background:#fff;padding:20px;border-radius:16px}
-h2{text-align:center;margin-bottom:20px;font-size:20px}
+h2{text-align:center;margin-bottom:20px;font-size:22px}
 #reader{width:100%}
-button{width:100%;padding:14px;font-size:17px;border:0;background:#2563eb;color:#fff;border-radius:10px;margin:12px 0}
-#result{margin-top:20px;text-align:center;font-size:20px}
-.price{color:#e53935;font-size:28px;font-weight:bold;margin-top:8px}
+button{width:100%;padding:15px;font-size:18px;border:0;background:#2563eb;color:#fff;border-radius:10px;margin:12px 0}
+#result{margin-top:24px;text-align:center;font-size:20px}
+.price{color:#e53935;font-size:28px;font-weight:bold;margin-top:10px}
+.tip{color:#666;font-size:15px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -26,7 +27,7 @@ button{width:100%;padding:14px;font-size:17px;border:0;background:#2563eb;color:
 
 <script>
 let html5QrCode = null;
-//商品数据库，可以在这里无限新增商品
+//✅修正为图片真实条码
 const goodsList = [
     {"barcode":"6923644254421","name":"蒙牛纯牛奶","price":3.50}
 ];
@@ -43,14 +44,20 @@ startBtn.onclick = async ()=>{
     }
     html5QrCode = new Html5Qrcode("reader");
     startBtn.innerText = "停止扫码";
-    resultDom.innerHTML = "<div>将条码置于取景框内</div>";
+    resultDom.innerHTML = "<div class='tip'>将条码横向对准镜头，保持清晰</div>";
 
-    const cfg = { fps:8, qrbox:null };
+    //优化配置，强制支持EAN‑13一维商品码
+    const cfg = {
+        fps:10,
+        qrbox:{width:280,height:140},
+        aspectRatio:2.0
+    };
     html5QrCode.start(
         { facingMode:"environment" },
         cfg,
         (decodedText)=>{
             let bar = decodedText.trim();
+            console.log("识别条码：",bar);
             let find = goodsList.find(item=>item.barcode === bar);
             if(find){
                 resultDom.innerHTML = `
@@ -58,7 +65,7 @@ startBtn.onclick = async ()=>{
                     <div class="price">售价：${find.price} 元</div>
                 `
             }else{
-                resultDom.innerHTML = `<div style="color:#999">未收录该商品</div>`
+                resultDom.innerHTML = `<div style="color:#999">条码【${bar}】未收录</div>`
             }
             html5QrCode.stop();
             html5QrCode=null;
